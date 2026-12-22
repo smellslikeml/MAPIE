@@ -13,6 +13,9 @@ name: Sonarqube
 jobs:
   sonarqube:
     runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
     steps:
     - uses: actions/checkout@v6
       with:
@@ -21,8 +24,6 @@ jobs:
     - name: SonarQube Scan
       # Skip when the fork has no SONAR_TOKEN secret — the scanner fails
       # with "URI with undefined scheme" on an empty token/host instead.
-      if: ${{ secrets.SONAR_TOKEN != '' }}
+      # (env context, not secrets: secrets is unavailable in if conditionals)
+      if: ${{ env.SONAR_TOKEN != '' }}
       uses: SonarSource/sonarqube-scan-action@v8.2.0 # Ex: v4.1.0, or sha1, See the latest version at https://github.com/marketplace/actions/official-sonarqube-scan
-      env:
-        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}

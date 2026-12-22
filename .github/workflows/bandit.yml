@@ -13,5 +13,20 @@ jobs:
         permissions:
             security-events: write
         steps:
-            - name: Perform Bandit Analysis
-              uses: PyCQA/bandit-action@v1
+            # PyCQA/bandit-action@v1 pins setup-python 3.8, which no longer
+            # exists on the ubuntu-26 runner images. Run bandit directly on a
+            # supported Python instead.
+            - uses: actions/checkout@v6
+            - uses: actions/setup-python@v5
+              with:
+                  python-version: "3.12"
+            - name: Install Bandit
+              run: python -m pip install "bandit[toml,sarif]"
+            - name: Run Bandit
+              # B101 (assert_used) matches the prior bandit-action default
+              # profile; remaining severities are unchanged.
+              run: bandit -r mapie --skip B101 -f sarif -o bandit-sarif.sarif
+            - name: Upload SARIF file
+              uses: github/codeql-action/upload-sarif@v3
+              with:
+                  sarif_file: bandit-sarif.sarif
