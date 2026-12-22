@@ -260,7 +260,9 @@ class TimeSeriesRegressor(_MapieRegressor):
         cum_weights = np.cumsum(weights[order])
         cum_weights /= cum_weights[-1]
         indices = np.searchsorted(cum_weights, levels, side="left")
-        return sorted_residuals[indices]
+        # asarray satisfies mypy: fancy-indexing through a typed ndarray
+        # chain is inferred as Any, the values themselves are ndarray-backed.
+        return np.asarray(sorted_residuals[indices])
 
     def _spci_residual_interval(
         self, alpha: NDArray, allow_infinite_bounds: bool
