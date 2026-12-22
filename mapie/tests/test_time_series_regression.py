@@ -557,9 +557,9 @@ def test_spci_sequential_coverage_and_efficiency() -> None:
     X_train, y_train = X_series[:n_train], y_series[:n_train]
     X_test, y_test = X_series[n_train:], y_series[n_train:]
 
-    mapie_spci = TimeSeriesRegressor(
-        method="spci", cv=-1, random_state=0
-    ).fit(X_train, y_train)
+    mapie_spci = TimeSeriesRegressor(method="spci", cv=-1, random_state=0).fit(
+        X_train, y_train
+    )
     covered, widths = 0, []
     for x_row, y_row in zip(X_test, y_test):
         _, y_pis = mapie_spci.predict(

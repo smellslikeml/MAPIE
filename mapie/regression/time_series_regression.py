@@ -196,8 +196,7 @@ class TimeSeriesRegressor(_MapieRegressor):
                     )
         elif (self.spci_window != 5) or (self.spci_refit_every != 1):
             raise ValueError(
-                "spci_window and spci_refit_every "
-                "can be used only with method='spci'."
+                "spci_window and spci_refit_every can be used only with method='spci'."
             )
 
     def _fit_spci_residual_forest(self) -> None:
@@ -220,10 +219,7 @@ class TimeSeriesRegressor(_MapieRegressor):
         # remain as training targets of the forest.
         window = int(min(self.spci_window, len(residuals) // 2))
         X_windows = np.array(
-            [
-                residuals[i : i + window]
-                for i in range(len(residuals) - window)
-            ]
+            [residuals[i : i + window] for i in range(len(residuals) - window)]
         )
         y_windows = residuals[window:]
         self.spci_window_ = window
